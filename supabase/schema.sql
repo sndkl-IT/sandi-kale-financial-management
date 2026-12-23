@@ -82,6 +82,16 @@ create table if not exists public.annual_closings (
  closed_at timestamptz, locked boolean not null default false, notes text, created_at timestamptz not null default now()
 );
 
+
+-- Foreign-key indexes for common joins and ledger lookups.
+create index if not exists idx_cash_transactions_order_id on public.cash_transactions(order_id);
+create index if not exists idx_investor_transactions_investor_id on public.investor_transactions(investor_id);
+create index if not exists idx_investor_transactions_cash_transaction_id on public.investor_transactions(cash_transaction_id);
+create index if not exists idx_operating_expenses_cash_transaction_id on public.operating_expenses(cash_transaction_id);
+create index if not exists idx_stock_movements_material_id on public.stock_movements(material_id);
+create index if not exists idx_stock_movements_order_id on public.stock_movements(order_id);
+create index if not exists idx_stock_movements_cash_transaction_id on public.stock_movements(cash_transaction_id);
+
 -- Atomic purchase: one RPC writes both the inventory movement and cash outflow.
 create or replace function public.record_material_purchase(
  p_material_id uuid, p_date date, p_quantity numeric, p_unit_cost numeric, p_notes text default null
