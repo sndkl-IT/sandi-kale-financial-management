@@ -2,11 +2,11 @@
 
 Aplikasi pembukuan SANDIKALE berbasis Next.js + Supabase (PostgreSQL). Konfigurasi proyek: **fresh start**, satu admin, dark professional UI, tahun buku awal 2027, mata uang IDR.
 
-## Modul yang tersedia pada v0.2
+## Modul yang tersedia pada v0.3\n\n**Input Keuangan** adalah satu pintu input untuk pesanan customer, pembelian bahan, operasional, uang masuk, uang keluar, dan transaksi investor. Modul lain menampilkan hasil pengelompokan otomatis dari data yang sama. Untuk pesanan, cukup isi jumlah, harga jual per unit, dan HPP per unit; total harga jual, total HPP, estimasi laba kotor, DP, dan sisa tagihan dihitung otomatis.\n\n## Modul yang tersedia pada v0.3
 
 1. **Dashboard** — omzet kas penjualan, beban operasional, HPP pemakaian bahan, laba operasional indikatif, saldo kas, piutang, dan stok menipis.
-2. **Pesanan** — input pesanan, nomor otomatis `SDK-0001`, status, total tagihan, pembayaran dan sisa tagihan berdasarkan buku kas.
-3. **Kas Harian** — transaksi masuk/keluar, kategori, metode pembayaran, relasi ke pesanan, nomor otomatis `KT-00001`.
+2. **Pesanan** — daftar pesanan dan hasil kalkulasi otomatis; input pesanan dilakukan melalui Input Keuangan. Nomor otomatis `SDK-0001`.
+3. **Kas Harian** — buku kas yang otomatis menerima transaksi dari Input Keuangan, nomor otomatis `KT-00001`.
 4. **Bahan & Stok** — master bahan, stok awal, batas minimum, pembelian, pemakaian dan penyesuaian. Pembelian stok memakai RPC database agar mutasi persediaan dan kas keluar tersimpan dalam satu transaksi database.
 5. **Investor** — data investor, persentase bagi hasil, modal awal, setoran, pengembalian modal, dan pembagian hasil. Transaksi investor dicatat ke buku kas melalui fungsi database atomik dan saling ditautkan.
 6. **Laporan** — rekap kas per tahun dan ekspor CSV.
@@ -51,7 +51,7 @@ Push source code ke GitHub, import repository ke Vercel, lalu tambahkan environm
 ## Catatan penting akurasi pembukuan
 
 - Pilihan fresh start berarti tidak ada transaksi dari workbook lama yang diimpor.
-- DP dan pelunasan pesanan harus dimasukkan melalui Kas Harian dengan kategori yang sesuai dan ditautkan ke pesanan agar sisa tagihan terhitung.
+- Pesanan baru dibuat melalui Input Keuangan. Harga jual total dan HPP total dihitung sebagai jumlah × harga satuan. DP awal dapat dimasukkan pada form yang sama dan langsung ditautkan ke pesanan.
 - Pembelian bahan dicatat sebagai persediaan dan arus kas keluar. Pemakaian bahan dicatat sebagai HPP menggunakan kuantitas × biaya satuan yang diinput pada mutasi pemakaian.
 - Laba operasional dashboard merupakan hitungan berdasarkan kategori yang sudah dicatat. Pastikan semua beban dan biaya pemakaian bahan dimasukkan agar laporan akurat.
 - Pembelian bahan diproses melalui fungsi database atomik `record_material_purchase`, sehingga stok dan kas keluar dicatat bersama atau sama-sama gagal.
