@@ -9,7 +9,7 @@ type Cash={id:string;transaction_number:string;transaction_date:string;category:
 type Material={id:string;name:string;category:string;unit:string;minimum_stock:number;opening_stock:number;opening_unit_cost:number;current_stock?:number};
 type Investor={id:string;investor_name:string;share_percent:number;initial_capital:number;active:boolean};
 const nav:{name:Module;icon:any;group:string}[]=[{name:'Dashboard',icon:LayoutDashboard,group:'UTAMA'},{name:'Pesanan',icon:ShoppingBag,group:'OPERASIONAL'},{name:'Kas Harian',icon:Wallet,group:'OPERASIONAL'},{name:'Bahan & Stok',icon:Package,group:'OPERASIONAL'},{name:'Investor',icon:Users,group:'KEUANGAN'},{name:'Laporan',icon:FileText,group:'KEUANGAN'},{name:'Penutupan Tahun',icon:CalendarCheck,group:'PENGELOLAAN'},{name:'Pengaturan',icon:Settings,group:'PENGELOLAAN'}];
-const ADMIN_LOGIN_EMAIL='hairi@sandikale.local';
+const ADMIN_LOGIN_EMAIL='sandikalestore@gmail.com';
 const money=(n:number)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
 const today=()=>new Date().toISOString().slice(0,10);
 const titleMap:Record<Module,string>={'Dashboard':'Ringkasan keuangan','Pesanan':'Manajemen pesanan','Kas Harian':'Pencatatan kas','Bahan & Stok':'Persediaan bahan','Investor':'Modal & investor','Laporan':'Laporan keuangan','Penutupan Tahun':'Penutupan buku','Pengaturan':'Pengaturan sistem'};
