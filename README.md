@@ -18,7 +18,7 @@ Aplikasi pembukuan SANDIKALE berbasis Next.js + Supabase (PostgreSQL). Konfigura
 1. Buat project Supabase baru.
 2. Buka **SQL Editor**, jalankan seluruh isi `supabase/schema.sql`.
 3. Di **Authentication → Users → Add user**, buat user dengan konfigurasi berikut. Aktifkan opsi konfirmasi email / **Auto Confirm User** agar tidak memerlukan email sungguhan untuk akun login internal ini.
-   - Email internal untuk Supabase Auth: `hairi@sandikale.local`
+   - Email administrator Supabase Auth: `sandikalestore@gmail.com`
    - Password awal: PIN/password yang diberikan pemilik akun secara langsung.
    - Username yang dimasukkan pada halaman login website: `hairi`
 4. Salin UUID user yang baru dibuat.
@@ -42,7 +42,7 @@ Buka `http://localhost:3000`.
 
 ## Login admin SANDIKALE
 
-Halaman login menerima username `hairi`. Aplikasi memetakan username tersebut ke email internal Supabase `hairi@sandikale.local`; password/PIN diverifikasi oleh Supabase Auth dan tidak ditanam di source code. Buat akun Auth dan daftarkan UUID ke `public.app_admins` sesuai langkah di atas. Ganti password awal menjadi password unik yang kuat setelah login pertama. Jangan membagikan password melalui repository, chat, atau file konfigurasi.
+Halaman login menerima username `hairi` dan memverifikasi password melalui akun Supabase Auth `sandikalestore@gmail.com`. Login kode OTP juga dikirim ke alamat tersebut jika SMTP Supabase dan template email OTP sudah dikonfigurasi. Akun harus sudah ada dan UUID-nya terdaftar di `public.app_admins`; pendaftaran publik tidak digunakan. Ganti password awal menjadi password unik yang kuat setelah login pertama. Jangan membagikan password melalui repository, chat, atau file konfigurasi.
 
 ## Deploy
 
@@ -57,7 +57,7 @@ Push source code ke GitHub, import repository ke Vercel, lalu tambahkan environm
 - Pembelian bahan diproses melalui fungsi database atomik `record_material_purchase`, sehingga stok dan kas keluar dicatat bersama atau sama-sama gagal.
 - Ekspor laporan saat ini berupa CSV untuk buku kas, bukan laporan laba rugi final.
 - Penutupan tahun hanya membuat snapshot dan belum mengunci atau memblokir transaksi periode lama.
-- Versi ini fondasi operasional yang perlu diuji dengan data percobaan sebelum digunakan sebagai satu-satunya catatan keuangan usaha.
+- Versi ini masih perlu uji alur operasional dengan data percobaan, pemeriksaan hasil laporan, dan verifikasi konfigurasi deployment/email sebelum dijadikan satu-satunya catatan keuangan usaha.
 
 ## Struktur
 
