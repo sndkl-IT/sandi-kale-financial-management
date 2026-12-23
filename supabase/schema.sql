@@ -21,6 +21,11 @@ create table if not exists public.app_settings (
   id uuid primary key default gen_random_uuid(), business_name text not null default 'SANDIKALE',
   active_year int not null default 2027 check(active_year between 2000 and 2200), currency_code text not null default 'IDR',
   opening_cash numeric(16,2) not null default 0 check(opening_cash>=0), opening_capital numeric(16,2) not null default 0 check(opening_capital>=0),
+  profit_tax_reserve_percent numeric(5,2) not null default 10 check(profit_tax_reserve_percent between 0 and 100),
+  profit_emergency_reserve_percent numeric(5,2) not null default 20 check(profit_emergency_reserve_percent between 0 and 100),
+  profit_reinvestment_percent numeric(5,2) not null default 30 check(profit_reinvestment_percent between 0 and 100),
+  profit_distribution_percent numeric(5,2) not null default 40 check(profit_distribution_percent between 0 and 100),
+  emergency_reserve_target_months numeric(4,1) not null default 3 check(emergency_reserve_target_months between 0 and 24),
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 insert into public.app_settings(business_name,active_year) select 'SANDIKALE',2027 where not exists(select 1 from public.app_settings);
