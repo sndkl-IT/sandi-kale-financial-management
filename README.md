@@ -1,31 +1,30 @@
 # SANDIKALE Financial Management
 
-Aplikasi pembukuan SANDIKALE berbasis Next.js + Supabase (PostgreSQL).
+Repository proyek aplikasi pembukuan SANDIKALE berbasis Next.js + Supabase.
 
-## Paket source code
-Unduh `SANDIKALE_FINANCIAL_MANAGEMENT_GITHUB.zip` dari repository ini, lalu ekstrak. Folder proyek di dalam ZIP berisi aplikasi Next.js dan skema database Supabase.
+## Konfigurasi proyek
+- Fresh start: database baru, tanpa impor transaksi lama.
+- Pengguna: satu administrator.
+- Username aplikasi: `hairi`.
+- Tahun buku awal: 2027.
+- Mata uang: IDR.
+- Antarmuka: dark professional.
 
-## Konfigurasi
-- Mode data: fresh start (database kosong)
-- Pengguna: satu administrator
-- Username aplikasi: `hairi`
-- Tahun buku awal: 2027
-- Mata uang: IDR
-- UI: dark professional
+## Source code dan instalasi
+Paket source code v0.2 yang sudah disiapkan tersedia sebagai ZIP terverifikasi pada percakapan ChatGPT. Ekstrak paket tersebut ke root repository ini sebelum deployment.
 
-## Instalasi
-1. Ekstrak ZIP.
-2. Buat project Supabase baru.
-3. Jalankan seluruh `supabase/schema.sql` di SQL Editor.
-4. Buat user Supabase Auth dengan email internal `hairi@sandikale.local`, password yang ditetapkan pemilik, dan Auto Confirm aktif.
-5. Masukkan UUID user ke tabel admin:
+Setelah source code tersedia:
+1. Buat project Supabase baru.
+2. Jalankan seluruh `supabase/schema.sql` di SQL Editor.
+3. Buat user Supabase Auth dengan email internal `hairi@sandikale.local`, password kuat pilihan pemilik, dan Auto Confirm aktif.
+4. Daftarkan UUID user ke `public.app_admins`:
    ```sql
    insert into public.app_admins(user_id) values ('UUID-USER-ADMIN-ANDA');
    ```
-6. Salin `.env.example` menjadi `.env.local` dan isi URL serta anon key Supabase.
-7. Jalankan `npm install`, kemudian `npm run dev`.
+5. Isi environment variables `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` dari project Supabase.
+6. Jalankan `npm install` lalu `npm run dev`.
 
-Jangan menyimpan password/PIN atau Supabase service-role key di repository. Ganti password awal setelah login pertama. Detail lengkap ada di README di dalam ZIP.
+Jangan commit password/PIN atau Supabase service-role key. Password awal yang pernah dibagikan harus diganti setelah login pertama.
 
 ## Deployment
-Import repository ini ke Vercel setelah source code diekstrak dan di-commit ke root repository. Tambahkan `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` sebagai environment variables.
+Setelah source code berada di root repository, import repository ini ke Vercel dan atur environment variables Supabase. Pastikan build produksi berhasil sebelum dipakai untuk transaksi nyata.
