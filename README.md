@@ -1,30 +1,67 @@
 # SANDIKALE Financial Management
 
-Repository proyek aplikasi pembukuan SANDIKALE berbasis Next.js + Supabase.
+Aplikasi pembukuan SANDIKALE berbasis Next.js + Supabase (PostgreSQL). Konfigurasi proyek: **fresh start**, satu admin, dark professional UI, tahun buku awal 2027, mata uang IDR.
 
-## Konfigurasi proyek
-- Fresh start: database baru, tanpa impor transaksi lama.
-- Pengguna: satu administrator.
-- Username aplikasi: `hairi`.
-- Tahun buku awal: 2027.
-- Mata uang: IDR.
-- Antarmuka: dark professional.
+## Modul yang tersedia pada v0.2
 
-## Source code dan instalasi
-Paket source code v0.2 yang sudah disiapkan tersedia sebagai ZIP terverifikasi pada percakapan ChatGPT. Ekstrak paket tersebut ke root repository ini sebelum deployment.
+1. **Dashboard** — omzet kas penjualan, beban operasional, HPP pemakaian bahan, laba operasional indikatif, saldo kas, piutang, dan stok menipis.
+2. **Pesanan** — input pesanan, nomor otomatis `SDK-0001`, status, total tagihan, pembayaran dan sisa tagihan berdasarkan buku kas.
+3. **Kas Harian** — transaksi masuk/keluar, kategori, metode pembayaran, relasi ke pesanan, nomor otomatis `KT-00001`.
+4. **Bahan & Stok** — master bahan, stok awal, batas minimum, pembelian, pemakaian dan penyesuaian. Pembelian stok memakai RPC database agar mutasi persediaan dan kas keluar tersimpan dalam satu transaksi database.
+5. **Investor** — data investor, persentase bagi hasil, modal awal, setoran, pengembalian modal, dan pembagian hasil. Transaksi investor dicatat ke buku kas melalui fungsi database atomik dan saling ditautkan.
+6. **Laporan** — rekap kas per tahun dan ekspor CSV.
+7. **Penutupan Tahun** — snapshot ringkasan tahun buku. Belum mengunci periode.
+8. **Pengaturan** — nama usaha, tahun buku, saldo kas awal dan modal awal.
 
-Setelah source code tersedia:
+## Menyiapkan Supabase
+
 1. Buat project Supabase baru.
-2. Jalankan seluruh `supabase/schema.sql` di SQL Editor.
-3. Buat user Supabase Auth dengan email internal `hairi@sandikale.local`, password kuat pilihan pemilik, dan Auto Confirm aktif.
-4. Daftarkan UUID user ke `public.app_admins`:
-   ```sql
-   insert into public.app_admins(user_id) values ('UUID-USER-ADMIN-ANDA');
-   ```
-5. Isi environment variables `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` dari project Supabase.
-6. Jalankan `npm install` lalu `npm run dev`.
+2. Buka **SQL Editor**, jalankan seluruh isi `supabase/schema.sql`.
+3. Di **Authentication → Users → Add user**, buat user dengan konfigurasi berikut. Aktifkan opsi konfirmasi email / **Auto Confirm User** agar tidak memerlukan email sungguhan untuk akun login internal ini.
+   - Email internal untuk Supabase Auth: `hairi@sandikale.local`
+   - Password awal: PIN/password yang diberikan pemilik akun secara langsung.
+   - Username yang dimasukkan pada halaman login website: `hairi`
+4. Salin UUID user yang baru dibuat.
+5. Di SQL Editor jalankan (ganti UUID):
 
-Jangan commit password/PIN atau Supabase service-role key. Password awal yang pernah dibagikan harus diganti setelah login pertama.
+```sql
+insert into public.app_admins(user_id)
+values ('UUID-USER-ADMIN-ANDA');
+```
 
-## Deployment
-Setelah source code berada di root repository, import repository ini ke Vercel dan atur environment variables Supabase. Pastikan build produksi berhasil sebelum dipakai untuk transaksi nyata.
+6. Pada Authentication → Settings, nonaktifkan **Allow new users to sign up** agar tidak ada pendaftaran publik.
+7. Salin `.env.example` menjadi `.env.local`, lalu isi URL dan anon key dari Project Settings → API.
+8. Jalankan:
+
+```bash
+npm install
+npm run dev
+```
+
+Buka `http://localhost:3000`.
+
+## Login admin SANDIKALE
+
+Halaman login menerima username `hairi`. Aplikasi memetakan username tersebut ke email internal Supabase `hairi@sandikale.local`; password/PIN diverifikasi oleh Supabase Auth dan tidak ditanam di source code. Buat akun Auth dan daftarkan UUID ke `public.app_admins` sesuai langkah di atas. Ganti password awal menjadi password unik yang kuat setelah login pertama. Jangan membagikan password melalui repository, chat, atau file konfigurasi.
+
+## Deploy
+
+Push source code ke GitHub, import repository ke Vercel, lalu tambahkan environment variables yang sama (`NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`). Jangan pernah memasukkan `service_role` key ke frontend atau repository.
+
+## Catatan penting akurasi pembukuan
+
+- Pilihan fresh start berarti tidak ada transaksi dari workbook lama yang diimpor.
+- DP dan pelunasan pesanan harus dimasukkan melalui Kas Harian dengan kategori yang sesuai dan ditautkan ke pesanan agar sisa tagihan terhitung.
+- Pembelian bahan dicatat sebagai persediaan dan arus kas keluar. Pemakaian bahan dicatat sebagai HPP menggunakan kuantitas × biaya satuan yang diinput pada mutasi pemakaian.
+- Laba operasional dashboard merupakan hitungan berdasarkan kategori yang sudah dicatat. Pastikan semua beban dan biaya pemakaian bahan dimasukkan agar laporan akurat.
+- Pembelian bahan diproses melalui fungsi database atomik `record_material_purchase`, sehingga stok dan kas keluar dicatat bersama atau sama-sama gagal.
+- Ekspor laporan saat ini berupa CSV untuk buku kas, bukan laporan laba rugi final.
+- Penutupan tahun hanya membuat snapshot dan belum mengunci atau memblokir transaksi periode lama.
+- Versi ini fondasi operasional yang perlu diuji dengan data percobaan sebelum digunakan sebagai satu-satunya catatan keuangan usaha.
+
+## Struktur
+
+- `app/` — UI dan modul aplikasi
+- `lib/supabase.ts` — koneksi Supabase browser dengan anon key
+- `supabase/schema.sql` — tabel, sequence nomor otomatis, view kalkulasi dan RLS admin-only
+- `.env.example` — contoh konfigurasi
