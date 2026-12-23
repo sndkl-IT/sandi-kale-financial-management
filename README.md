@@ -65,3 +65,8 @@ Push source code ke GitHub, import repository ke Vercel, lalu tambahkan environm
 - `lib/supabase.ts` — koneksi Supabase browser dengan anon key
 - `supabase/schema.sql` — tabel, sequence nomor otomatis, view kalkulasi dan RLS admin-only
 - `.env.example` — contoh konfigurasi
+
+
+## Perencanaan pembagian laba
+
+Menu **Pembagian Laba** menghitung estimasi laba bersih tahunan dari total pesanan yang tidak dibatalkan, HPP pesanan, dan pengeluaran kas operasional yang tercatat. Kebijakan awal yang disarankan: 10% cadangan pajak, 20% dana darurat, 30% reinvestasi, dan 40% kolam pembagian pemilik/investor. Persentase dapat diubah dan harus berjumlah 100%. Persentase investor aktif dibagi dari kolam pembagian tersebut; sisanya menjadi bagian pemilik. Angka ini adalah kebijakan perencanaan, bukan penetapan pajak atau kewajiban kontraktual. Pastikan semua biaya dicatat dan tinjau laporan bersama akuntan sebelum pembayaran laba.
