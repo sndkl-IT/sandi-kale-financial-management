@@ -1,72 +1,62 @@
 # SANDIKALE Financial Management
 
-Aplikasi pembukuan SANDIKALE berbasis Next.js + Supabase (PostgreSQL). Konfigurasi proyek: **fresh start**, satu admin, dark professional UI, tahun buku awal 2027, mata uang IDR.
+Sistem pembukuan internal SANDIKALE berbasis Next.js, Supabase PostgreSQL, dan GitHub Pages.
 
-## Modul yang tersedia pada v0.3\n\n**Input Keuangan** adalah satu pintu input untuk pesanan customer, pembelian bahan, operasional, uang masuk, uang keluar, dan transaksi investor. Modul lain menampilkan hasil pengelompokan otomatis dari data yang sama. Untuk pesanan, cukup isi jumlah, harga jual per unit, dan HPP per unit; total harga jual, total HPP, estimasi laba kotor, DP, dan sisa tagihan dihitung otomatis.\n\n## Modul yang tersedia pada v0.3
+## Cara kerja usaha yang didukung
 
-1. **Dashboard** — omzet kas penjualan, beban operasional, HPP pemakaian bahan, laba operasional indikatif, saldo kas, piutang, dan stok menipis.
-2. **Pesanan** — daftar pesanan dan hasil kalkulasi otomatis; input pesanan dilakukan melalui Input Keuangan. Nomor otomatis `SDK-0001`.
-3. **Kas Harian** — buku kas yang otomatis menerima transaksi dari Input Keuangan, nomor otomatis `KT-00001`.
-4. **Bahan & Stok** — master bahan, stok awal, batas minimum, pembelian, pemakaian dan penyesuaian. Pembelian stok memakai RPC database agar mutasi persediaan dan kas keluar tersimpan dalam satu transaksi database.
-5. **Investor** — data investor, persentase bagi hasil, modal awal, setoran, pengembalian modal, dan pembagian hasil. Transaksi investor dicatat ke buku kas melalui fungsi database atomik dan saling ditautkan.
-6. **Laporan** — rekap kas per tahun dan ekspor CSV.
-7. **Penutupan Tahun** — snapshot ringkasan tahun buku. Belum mengunci periode.
-8. **Pengaturan** — nama usaha, tahun buku, saldo kas awal dan modal awal.
+SANDIKALE menerima pesanan sesuai permintaan customer (warna, ukuran, jumlah), menerima DP, membeli kaos polos/bahan sesuai pesanan, memproduksi, lalu menerima pelunasan. DP dicatat sebagai uang muka pelanggan, bukan laba. Pembelian bahan dapat ditautkan ke pesanan. Pemakaian bahan produksi dicatat sebagai HPP aktual agar biaya tidak dihitung dua kali.
 
-## Menyiapkan Supabase
+## Modul aplikasi
 
-1. Buat project Supabase baru.
-2. Buka **SQL Editor**, jalankan seluruh isi `supabase/schema.sql`.
-3. Di **Authentication → Users → Add user**, buat user dengan konfigurasi berikut. Aktifkan opsi konfirmasi email / **Auto Confirm User** agar tidak memerlukan email sungguhan untuk akun login internal ini.
-   - Email administrator Supabase Auth: `sandikalestore@gmail.com`
-   - Password awal: PIN/password yang diberikan pemilik akun secara langsung.
-   - Username yang dimasukkan pada halaman login website: `hairi`
-4. Salin UUID user yang baru dibuat.
-5. Di SQL Editor jalankan (ganti UUID):
+1. **Dashboard** — ringkasan omzet, pengeluaran, laba operasional tercatat, saldo kas, piutang, dan stok menipis.
+2. **Input Keuangan** — satu pintu untuk pesanan, pelunasan, pembelian bahan, biaya operasional, pemasukan/pengeluaran lain, dan transaksi investor.
+3. **Pesanan** — nomor pesanan otomatis, rincian ukuran dengan harga jual per ukuran, DP, pelunasan, sisa tagihan, biaya, dan estimasi laba per pesanan.
+4. **Kas Harian** — buku kas yang terhubung ke transaksi dari modul lain; transaksi otomatis yang terkait pesanan/stok/investor diperbaiki dari modul asal.
+5. **Bahan & Stok** — master bahan, stok awal, batas minimum, pembelian, pemakaian produksi, dan penyesuaian stok.
+6. **Arus Kas** — pemasukan, pengeluaran, saldo, tren bulanan, dan perkiraan daya tahan kas.
+7. **Pembagian Laba** — simulasi alokasi cadangan pajak, dana darurat, reinvestasi, dan kolam pembagian pemilik/investor.
+8. **Investor** — data investor, persentase bagi hasil, setoran modal, pengembalian modal, dan pembagian hasil.
+9. **Laporan** — unduh Excel (.xlsx) dengan lembar Arus Kas, Ringkasan Kategori, Daftar Pesanan, dan Rincian Ukuran.
+10. **Penutupan Tahun** — snapshot laporan tahunan; saat ini belum mengunci transaksi.
+11. **Pengaturan** — nama usaha, tahun buku, saldo kas awal, dan modal awal.
+12. **Panduan** — petunjuk penggunaan dan aturan pencatatan.
 
-```sql
-insert into public.app_admins(user_id)
-values ('UUID-USER-ADMIN-ANDA');
-```
+## Alur harian yang disarankan
 
-6. Pada Authentication → Settings, nonaktifkan **Allow new users to sign up** agar tidak ada pendaftaran publik.
-7. Salin `.env.example` menjadi `.env.local`, lalu isi URL dan anon key dari Project Settings → API.
-8. Jalankan:
+1. Catat pesanan customer di **Input Keuangan → Pesanan customer**. Isi setiap ukuran, jumlah, harga jual per ukuran, HPP estimasi per kaos, dan DP jika sudah diterima.
+2. Catat pembelian kaos polos/bahan melalui **Pembelian bahan**. Pilih pesanan terkait agar arus kas keluar dan stok dapat ditelusuri.
+3. Saat bahan benar-benar dipakai, catat **Pemakaian produksi** dan pilih pesanan terkait. Gunakan biaya satuan aktual.
+4. Catat biaya produksi/operasional melalui **Biaya operasional**. Pilih pesanan terkait jika biaya tersebut khusus untuk satu pesanan.
+5. Saat customer membayar sisa tagihan, gunakan **Pelunasan pesanan** dan pilih nomor order. Jangan catat pembayaran order sebagai pemasukan umum.
+6. Periksa **Dashboard**, **Arus Kas**, dan **Laporan** secara berkala. Cocokkan saldo aplikasi dengan kas fisik dan rekening bank.
 
-```bash
-npm install
-npm run dev
-```
+## Aturan penting agar laporan akurat
 
-Buka `http://localhost:3000`.
+- DP adalah uang muka pelanggan, bukan laba.
+- Jangan mencatat satu pembayaran dua kali.
+- Pembelian bahan adalah arus kas keluar dan penambah stok; HPP timbul saat bahan dipakai untuk produksi.
+- Hindari menghitung pembelian bahan sebagai HPP sekaligus menghitung pemakaiannya sebagai HPP.
+- Untuk biaya khusus pesanan, tautkan transaksi ke pesanan yang benar.
+- Batalkan transaksi manual dengan fitur Reset agar jejak audit tetap tersimpan.
+- Angka pembagian laba merupakan kebijakan perencanaan internal, bukan perhitungan pajak resmi atau pengganti pemeriksaan akuntan.
 
-## Login admin SANDIKALE
+## Login dan keamanan
 
-Halaman login menerima username `hairi` dan memverifikasi password melalui akun Supabase Auth `sandikalestore@gmail.com`. Login kode OTP juga dikirim ke alamat tersebut jika SMTP Supabase dan template email OTP sudah dikonfigurasi. Akun harus sudah ada dan UUID-nya terdaftar di `public.app_admins`; pendaftaran publik tidak digunakan. Ganti password awal menjadi password unik yang kuat setelah login pertama. Jangan membagikan password melalui repository, chat, atau file konfigurasi.
+- Akses hanya untuk akun administrator yang telah dibuat di Supabase Auth dan didaftarkan pada `public.app_admins`.
+- Pendaftaran publik harus tetap dinonaktifkan.
+- Gunakan password kuat dan ganti PIN/password awal setelah login pertama.
+- Jangan pernah menyimpan password, service-role key, atau secret key di GitHub maupun kode frontend.
+- Tabel bisnis memakai Row Level Security. View laporan harus menggunakan `security_invoker` agar tetap mengikuti kebijakan RLS.
 
-## Deploy
+## Deployment
 
-Push source code ke GitHub, import repository ke Vercel, lalu tambahkan environment variables yang sama (`NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`). Jangan pernah memasukkan `service_role` key ke frontend atau repository.
+Aplikasi saat ini dipublikasikan melalui GitHub Pages dari branch `main`. Setiap perubahan yang berhasil di-push akan menjalankan workflow build dan deployment.
 
-## Catatan penting akurasi pembukuan
+- Aplikasi: https://sndkl-it.github.io/sandi-kale-financial-management/
+- Repository: https://github.com/sndkl-IT/sandi-kale-financial-management
 
-- Pilihan fresh start berarti tidak ada transaksi dari workbook lama yang diimpor.
-- Pesanan baru dibuat melalui Input Keuangan. Harga jual total dan HPP total dihitung sebagai jumlah × harga satuan. DP awal dapat dimasukkan pada form yang sama dan langsung ditautkan ke pesanan.
-- Pembelian bahan dicatat sebagai persediaan dan arus kas keluar. Pemakaian bahan dicatat sebagai HPP menggunakan kuantitas × biaya satuan yang diinput pada mutasi pemakaian.
-- Laba operasional dashboard merupakan hitungan berdasarkan kategori yang sudah dicatat. Pastikan semua beban dan biaya pemakaian bahan dimasukkan agar laporan akurat.
-- Pembelian bahan diproses melalui fungsi database atomik `record_material_purchase`, sehingga stok dan kas keluar dicatat bersama atau sama-sama gagal.
-- Ekspor laporan saat ini berupa CSV untuk buku kas, bukan laporan laba rugi final.
-- Penutupan tahun hanya membuat snapshot dan belum mengunci atau memblokir transaksi periode lama.
-- Versi ini masih perlu uji alur operasional dengan data percobaan, pemeriksaan hasil laporan, dan verifikasi konfigurasi deployment/email sebelum dijadikan satu-satunya catatan keuangan usaha.
+Konfigurasi publik Supabase yang dipakai di browser adalah project URL dan publishable/anon key. Jangan gunakan service-role key pada browser.
 
-## Struktur
+## Catatan operasional
 
-- `app/` — UI dan modul aplikasi
-- `lib/supabase.ts` — koneksi Supabase browser dengan anon key
-- `supabase/schema.sql` — tabel, sequence nomor otomatis, view kalkulasi dan RLS admin-only
-- `.env.example` — contoh konfigurasi
-
-
-## Perencanaan pembagian laba
-
-Menu **Pembagian Laba** menghitung estimasi laba bersih tahunan dari total pesanan yang tidak dibatalkan, HPP pesanan, dan pengeluaran kas operasional yang tercatat. Kebijakan awal yang disarankan: 10% cadangan pajak, 20% dana darurat, 30% reinvestasi, dan 40% kolam pembagian pemilik/investor. Persentase dapat diubah dan harus berjumlah 100%. Persentase investor aktif dibagi dari kolam pembagian tersebut; sisanya menjadi bagian pemilik. Angka ini adalah kebijakan perencanaan, bukan penetapan pajak atau kewajiban kontraktual. Pastikan semua biaya dicatat dan tinjau laporan bersama akuntan sebelum pembayaran laba.
+Lakukan uji alur menggunakan transaksi percobaan yang jelas sebelum menjadikan aplikasi sebagai satu-satunya catatan pembukuan. Periksa hasil Excel, stok, saldo kas, piutang, dan laba pesanan setelah setiap perubahan besar. Simpan ekspor laporan secara berkala sebagai arsip.
