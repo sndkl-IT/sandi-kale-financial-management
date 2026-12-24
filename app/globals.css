@@ -49,3 +49,5 @@
 .guided-tour-target{position:relative!important;z-index:95!important;outline:3px solid #f2b84b!important;outline-offset:5px!important;box-shadow:0 0 0 9999px rgba(3,8,17,.22)!important;border-radius:5px!important}
 @keyframes guidedPoint{from{transform:translateY(0)}to{transform:translateY(7px)}}
 @media(max-width:700px){.guided-tour-panel{top:auto;bottom:18px;right:12px}.guided-tour-pointer{font-size:28px}}
+
+.guide-tour-launchers{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 18px}.guide-tour-launchers .secondary-btn{min-height:40px}.guided-tour-panel{z-index:10002}.guided-tour-backdrop{z-index:10000}.guided-tour-pointer{z-index:10003}
