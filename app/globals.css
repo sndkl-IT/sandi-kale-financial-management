@@ -18,3 +18,5 @@
 
 /* v0.4 usability refinements */
 .refresh-btn{display:inline-flex;align-items:center;gap:7px}.nav-item:focus-visible,.primary-btn:focus-visible,.secondary-btn:focus-visible{outline:2px solid #f0b84d;outline-offset:2px}.field input:disabled,.field select:disabled{opacity:.65;cursor:not-allowed}.data-table td{vertical-align:middle}
+
+.danger-zone{margin-top:22px;border:1px solid #efb4b4;background:rgba(180,35,35,.035);padding:18px;border-radius:14px}.danger-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #c73b3b;background:#b42323;color:#fff;border-radius:9px;padding:10px 14px;font-weight:650;cursor:pointer}.danger-btn:disabled{opacity:.55;cursor:not-allowed}
