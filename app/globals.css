@@ -51,3 +51,5 @@
 @media(max-width:700px){.guided-tour-panel{top:auto;bottom:18px;right:12px}.guided-tour-pointer{font-size:28px}}
 
 .guide-tour-launchers{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 18px}.guide-tour-launchers .secondary-btn{min-height:40px}.guided-tour-panel{z-index:10002}.guided-tour-backdrop{z-index:10000}.guided-tour-pointer{z-index:10003}
+
+.brand-logo{display:block;width:48px;height:48px;object-fit:contain;flex:0 0 auto;margin:0 0 8px}.login-brand .brand-logo{width:58px;height:58px;margin:0}
