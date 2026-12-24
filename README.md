@@ -60,3 +60,12 @@ Konfigurasi publik Supabase yang dipakai di browser adalah project URL dan publi
 ## Catatan operasional
 
 Lakukan uji alur menggunakan transaksi percobaan yang jelas sebelum menjadikan aplikasi sebagai satu-satunya catatan pembukuan. Periksa hasil Excel, stok, saldo kas, piutang, dan laba pesanan setelah setiap perubahan besar. Simpan ekspor laporan secara berkala sebagai arsip.
+
+
+## Edit, hapus, dan reset pembukuan
+
+- Di **Kas Harian**, transaksi manual dapat diedit. Tombol **Hapus** membatalkan transaksi secara aman (soft delete), sehingga jejak audit tetap tersedia dan transaksi tidak lagi masuk laporan.
+- Transaksi yang berasal dari pesanan, pembelian bahan, atau investor harus diperbaiki dari modul asal agar saldo pesanan, stok, dan buku kas tetap konsisten.
+- Di **Pengaturan**, tombol **Reset Pembukuan & Mulai dari Awal** menghapus transaksi kas, pesanan, rincian ukuran, mutasi stok, transaksi investor, biaya operasional, dan penutupan tahun. Saldo awal kas/modal serta modal awal investor direset ke nol.
+- Reset mempertahankan akun admin, daftar bahan, daftar investor, identitas usaha, dan kebijakan pembagian laba. Tindakan memerlukan frasa konfirmasi tepat dan persetujuan kedua.
+- Reset tidak dapat dibatalkan. Ekspor laporan Excel terlebih dahulu jika data lama perlu disimpan.
